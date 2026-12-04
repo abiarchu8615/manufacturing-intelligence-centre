@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv*/
+.env*
+.streamlit/secrets.toml
+*.sqlite*
+*.db
+*.zip
+synthetic_runtime/
+local_data/
+references.json
+v24_manifest.txt

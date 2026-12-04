@@ -1,0 +1,2 @@
+# Manufacturing Intelligence Centre V2.6 — restricted synthetic preview
+Run `streamlit run app.py`. Python 3.11. Use only invented examples. Remote inference is disabled. Demo identities are not real authentication; restrict app access at hosting platform. Records are isolated per browser demo instance and discarded on sign-out/restart. No real records, credentials, or research assets are included. Actual deployment and browser acceptance remain pending.
