@@ -1,0 +1,17 @@
+configuration_id,pareto_optimal,dominated_by_count,dominated_by
+C01,True,0,
+C02,True,0,
+C03,True,0,
+C04,True,0,
+C05,True,0,
+C06,True,0,
+C07,True,0,
+C08,False,3,C03; C04; C11
+C09,True,0,
+C10,True,0,
+C11,True,0,
+C12,True,0,
+C13,True,0,
+C14,False,1,C10
+C15,True,0,
+C16,True,0,

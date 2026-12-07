@@ -1,0 +1,7 @@
+metric,planned,tested,significant_raw,significant_fdr,significant_holm,robust_effects
+answer_relevancy,15,15,8,6,3,3
+context_precision,15,15,4,1,0,1
+context_recall,15,15,3,2,1,2
+faithfulness_custom_v2,15,15,3,3,1,0
+hallucination_strict,15,15,3,2,1,0
+response_time_valid_seconds,15,15,10,9,8,7

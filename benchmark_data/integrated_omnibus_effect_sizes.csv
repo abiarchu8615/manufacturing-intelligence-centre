@@ -1,0 +1,8 @@
+﻿metric,metric_label,matched_questions,configurations,kendall_w,partial_eta_squared,generalized_eta_squared,friedman_holm_p,rm_gg_holm_p,cochran_q_holm_p,effect_sizes_directly_equivalent
+faithfulness_custom_v2,Faithfulness,72,16,0.0375302634814353,0.0500420985541541,0.035313205803431,0.0004780035749301,6.711604397213957e-05,,False
+answer_relevancy,Answer relevance,137,16,0.0538888486988741,0.0640042866812501,0.0484616876271111,5.808105344237656e-16,2.2784260984773456e-16,,False
+context_precision,Context precision,138,16,0.02394302982863,0.0204454534617448,0.0099052815383859,4.258358508193547e-05,0.0053641671811925,,False
+context_recall,Context recall,122,16,0.1005027482770656,0.1026814860996539,0.0666797984755455,2.307513749265278e-30,3.2086645155114174e-19,,False
+response_time_valid_seconds,Response time,138,16,0.7828527126036301,0.7477744280395707,0.6923685400160386,0.0,1.14105607665447e-246,,False
+hallucination_strict,Strict hallucination proxy,72,16,,,,,,3.1159534070864835e-05,False
+hallucination_permissive,Permissive hallucination proxy,72,16,,,,,,0.0004780035749301,False

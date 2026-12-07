@@ -7,18 +7,18 @@ from cognitive import risk
 from workspace import panels
 from capa_store import KINDS
 from refinement import suggestions, report
+from investigation import investigation_scope, approved_groups, latest_success
 
 def show_svg(st, svg):
     # Explicit dimensions for Streamlit's SVG image handling.
     svg=svg.replace('width="100%"','width="1000" height="500"' if '6M hypothesis' in svg else 'width="570" height="490"',1)
     st.image(svg, width='stretch')
 
-def latest_success(history):
-    return next((x for x in reversed(history) if x['result'].get('status')=='SUCCESS'),None)
-
 def render(st, scope, role, tool, history, register):
     flags=panels(tool)
     if not any(flags.values()): return
+    item=latest_success(history)
+    scope=investigation_scope(scope, history)
     key='worksheet_'+scope
     saved=st.session_state.setdefault('worksheet_values',{}).setdefault(scope,{})
     def widget(method,label,name,**kwargs):
@@ -28,34 +28,42 @@ def render(st, scope, role, tool, history, register):
         value=method(label,key=k,on_change=remember,**kwargs)
         saved[name]=value
         return value
-    item=latest_success(history)
     st.subheader('Cognitive investigation workspace')
-    problem=widget(st.text_input,'Problem under investigation','problem')
+    problem=widget(st.text_input,'Problem under investigation','problem',value=item['question'] if item else '')
     if not problem and item: problem=item['question']
     if item and problem.strip()!=item['question'].strip():
-        st.warning('Different investigation problem: previous fixture suggestions withheld. Ask using this exact problem to link evidence.')
+        st.warning('Different investigation problem: previous response suggestions withheld. Ask using this exact problem to link evidence.')
         item=None
     r=item['result'] if item else {}; src=r.get('sources',[])
     proposed=suggestions(r.get('answer',''),src)
     approved=[]
     if item:
-        st.caption('Candidate extraction from synthetic fixture; category review required. No retrieved evidence.')
+        st.caption('Candidate extraction from actual response; category and evidence review required.')
         for i,c in enumerate(proposed):
             with st.container(border=True):
                 st.text(c['text']); st.caption(c['kind']+' | '+(', '.join(x['chunk_id'] for x in c['references']) or 'No explicit evidence link'))
                 if widget(st.checkbox,'Select for investigation',item['visual_id']+'_accept'+str(i)):
                     approved.append(c)
-    else: st.info('Manual worksheet available; no matching fixture response.')
+    else: st.info('Manual worksheet available; no matching response.')
     if flags['fishbone']:
-        groups={c:[] for c in CATEGORIES}
-        for i,c in enumerate(approved):
+        reviewed=[]
+        for c in approved:
             if c['kind']!='cause': continue
             options=['Unassigned',*CATEGORIES]
-            cat=widget(st.selectbox,'Review category: '+c['text'],f"{item['visual_id']}_category{i}_{c['text']}",options=options,index=options.index(c['category']))
-            if cat in groups: groups[cat].append(c['text'])
-        for cat in CATEGORIES:
-            extra=widget(st.text_area,cat+' — reviewed hypotheses',cat)
-            groups[cat].extend(x.strip() for x in extra.splitlines() if x.strip())
+            idx=proposed.index(c)
+            cat=widget(st.selectbox,'Review category: '+c['text'],f"category_{idx}",options=options,index=options.index(c['category']))
+            reviewed.append(dict(c,category=cat))
+        manual={cat:widget(st.text_area,cat+' — reviewed hypotheses',cat) for cat in CATEGORIES}
+        from investigation import review_signature
+        signature=review_signature(problem,reviewed,manual)
+        if saved.get('fishbone_approval')!=signature: saved.pop('fishbone_approval',None)
+        if st.button('Approve reviewed hypotheses for Fishbone',key=key+'_approve'):
+            saved['fishbone_approval']=signature
+        valid=saved.get('fishbone_approval')==signature
+        groups=approved_groups(reviewed,manual,valid)
+        saved['fishbone_groups']=groups
+        saved['fishbone_reviewed_candidates']=reviewed if valid else []
+        st.caption('Human-reviewed hypotheses, not confirmed causes.' if valid else 'Review and approve to populate the diagram. Changes require renewed approval.')
         show_svg(st,fishbone_svg(problem or (item['question'] if item else 'Problem not specified'),groups))
         for cat,values in groups.items():
             st.write(cat);st.text('\n'.join(values) or 'Unknown')
@@ -73,8 +81,8 @@ def render(st, scope, role, tool, history, register):
         v=widget(st.selectbox,'Severity','s',options=[1,2,3,4,5],index=2)
         n,label=risk(l,v);st.metric('Human-rated risk',f'{n}/25');st.write(label);show_svg(st,heatmap(l,v))
     if flags['checklist']:
-        for i,c in enumerate(approved):
-            if c['kind']=='check': widget(st.checkbox,c['text'],item['visual_id']+'_check_'+str(i))
+        for c in approved:
+            if c['kind']=='check': widget(st.checkbox,c['text'],item['visual_id']+'_check_'+str(proposed.index(c)))
         count=total=0
         for i in range(5):
             check=widget(st.text_input,f'Check {i+1}',f'check{i}')

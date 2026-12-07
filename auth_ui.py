@@ -1,6 +1,6 @@
 """Per-browser authentication gate; never enables local or remote inference."""
-from cloud_config import connection_factory
-from secure_connection import SecureConnection, HOST
+from local_config import connection_factory
+
 KEY='_mic_authenticated_client'
 NOTICE='_mic_auth_notice'
 
@@ -37,13 +37,13 @@ def gate(st):
     if KEY not in state:
         message=state.get(NOTICE)
         if message: st.warning(message)
-        st.subheader('Secure connection — synthetic accounts only')
+        st.subheader('Secure connection — authorized research accounts only')
         with st.form('mic_login',clear_on_submit=True):
-            user=st.text_input('Synthetic username')
-            password=st.text_input('Synthetic password',type='password')
+            user=st.text_input('Research username')
+            password=st.text_input('Research password',type='password')
             submitted=st.form_submit_button('Sign in')
         if submitted:
-            try: authenticate(state,user,password,lambda:connection_factory(st.secrets))
+            try: authenticate(state,user,password,lambda:connection_factory())
             except Exception:
                 state[NOTICE]='Authentication rejected or unavailable.'
             st.rerun()
@@ -57,7 +57,7 @@ def gate(st):
         state[NOTICE]='Session expired, revoked or unavailable. Sign in again.'
         st.rerun()
     with st.sidebar:
-        st.success('Authenticated restricted HTTPS connection')
+        st.success('Authenticated restricted research connection')
         st.text(identity['username']+' | '+identity['role'])
         st.button('Refresh secure status')
         st.button('Secure logout',on_click=logout_callback)

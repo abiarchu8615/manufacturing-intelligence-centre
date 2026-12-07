@@ -1,0 +1,8 @@
+﻿metric,metric_label,matched_questions,comparisons,c02_favoured,comparator_favoured,no_significant_difference,direction_not_established,global_holm_rejections
+faithfulness_custom_v2,Faithfulness,72,15,0,0,15,0,0
+answer_relevancy,Answer relevance,137,15,5,0,10,0,5
+context_precision,Context precision,138,15,1,0,14,0,1
+context_recall,Context recall,122,15,6,0,9,0,6
+response_time_valid_seconds,Response time,138,15,0,13,2,0,13
+hallucination_strict,Strict hallucination proxy,72,15,0,0,15,0,0
+hallucination_permissive,Permissive hallucination proxy,72,15,0,0,15,0,0

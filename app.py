@@ -12,32 +12,38 @@ from professional import heatmap, MESSAGES
 from visual_ui import render, show_svg
 from uuid import uuid4
 from workspace import matching
-from synthetic_client import SyntheticClient
+from auth_ui import KEY
 from auth_ui import gate
+from benchmark_view import overview as benchmark_overview, evidence as benchmark_evidence
 from refinement import diagnostics
 from tempfile import TemporaryDirectory
 from collections import Counter
-st.set_page_config(page_title='Manufacturing Intelligence V2.9.1 Secure Connected',layout='wide',initial_sidebar_state='expanded')
+st.set_page_config(page_title='Manufacturing Intelligence V2.9.3 Restricted Cloud Research',layout='wide',initial_sidebar_state='expanded')
 st.markdown("""<style>
-.stApp {background:#f4f7fb;color:#142c46} [data-testid="stMetric"] {background:white;border:1px solid #dce5ef;border-radius:12px;padding:14px} [data-testid="stSidebar"] {background:#eaf0f7} .mic-banner {background:#142c46;color:white;padding:24px;border-radius:14px;margin-bottom:16px} .mic-banner h1 {color:white;margin:0;font-size:30px} .mic-banner p {color:#dce5ef;margin:4px 0} </style><div class="mic-banner"><h1>Manufacturing Intelligence Centre</h1><p>V2.9.1 Enhanced Cognitive Cloud | Cognitive analytics &amp; operational knowledge</p></div>""",unsafe_allow_html=True)
+.stApp {background:#f4f7fb;color:#142c46} [data-testid="stMetric"] {background:white;border:1px solid #dce5ef;border-radius:12px;padding:14px} [data-testid="stSidebar"] {background:#eaf0f7} .mic-banner {background:#142c46;color:white;padding:24px;border-radius:14px;margin-bottom:16px} .mic-banner h1 {color:white;margin:0;font-size:30px} .mic-banner p {color:#dce5ef;margin:4px 0} </style><div class="mic-banner"><h1>Manufacturing Intelligence Centre</h1><p>V2.9.3 Restricted Cloud Research | Cognitive analytics &amp; operational knowledge</p></div>""",unsafe_allow_html=True)
 st.caption(NOTICE)
 gate(st)
 try:
-    client=SyntheticClient()
+    client=st.session_state[KEY]
     info=client.info()
     if info['capabilities']['roles']!={k:list(v) for k,v in TOOLS.items()}: raise APIError('Capability mismatch')
 except APIError as e: st.error(str(e));st.stop()
-except Exception: st.error("Local configuration or API contract invalid.");st.stop()
-st.warning('Synthetic fixture testing ONLY: no AI, retrieval or remote inference. Use invented data only.')
+except Exception: st.error("Cloud configuration or API contract invalid.");st.stop()
+st.warning('Restricted cloud research preview. Human review required. Do not submit confidential information.')
 st.session_state.setdefault('history',[])
 st.session_state.setdefault('actions',[])
 st.session_state.setdefault('risk_records',[])
 with st.sidebar:
     mode=st.radio('Operating mode',[Mode.EXPERT,Mode.ORIGINAL],format_func=lambda m:'Original C02 Benchmark Mode' if m is Mode.ORIGINAL else 'Enhanced Expert Role Mode')
     with st.expander('Technical settings & integrity'):
-        st.caption('Original C02 configuration retained as reference only; not executed in this edition.')
-        if st.button('Verify protected assets'): st.write(client.info()['integrity']);st.caption('Research assets are not hosted or verified in this cloud edition.')
-        if st.button('Clear conversation'): st.session_state.history=[]
+        st.caption('Original C02 mode uses the accepted backend.')
+        if st.button('Verify protected assets'): st.write(client.info()['integrity']);st.caption('Use the separate protection audit to verify research assets.')
+        if st.button('Clear conversation'):
+            st.session_state.history=[]
+            st.session_state.pop('worksheet_values',None)
+            for k in list(st.session_state.keys()):
+                if k.startswith(('worksheet_','question_')): del st.session_state[k]
+            st.rerun()
 role=None;analysis='Knowledge Q&A';page='Cognitive assistant'
 if mode is Mode.EXPERT:
     st.session_state.setdefault('active_role','qa')
@@ -52,15 +58,16 @@ if mode is Mode.EXPERT:
     register=Register(store_dir/'actions.sqlite3')
     actions=register.rows(role)
     history=[x for x in st.session_state.history if x['role']==role]
-    for col,(name,value) in zip(st.columns(4), [('Session requests',len(history)),('Open actions',sum(not a['done'] for a in actions)),('Session risks',sum(a['role']==role for a in st.session_state.risk_records)),('Protected assets','Not verified in cloud')]): col.metric(name,value)
+    for col,(name,value) in zip(st.columns(4), [('Session requests',len(history)),('Open actions',sum(not a['done'] for a in actions)),('Session risks',sum(a['role']==role for a in st.session_state.risk_records)),('Protected assets','Not verified by UI')]): col.metric(name,value)
     page=st.segmented_control('Workspace',['Overview','Cognitive assistant','Risk assessment','Action centre','Evidence & reports'],default='Overview',label_visibility='collapsed') or 'Overview'
     st.caption(ROLES[role].label+' | '+ROLES[role].instruction+' | Domain restrictions apply.')
     if page=='Cognitive assistant':
         analysis=st.radio('Analysis function',list(TOOLS[role]),horizontal=True,key='analysis_'+role)
 if page=='Overview':
+    benchmark_overview(st)
     st.subheader('Session overview')
     for col,(name,value) in zip(st.columns(4),metrics(history).items()): col.metric(name,value)
-    st.caption('Synthetic session activity only; not benchmark or plant KPIs.')
+    st.caption('Local session activity only; not benchmark or plant KPIs.')
     if history:
         from collections import Counter
         st.bar_chart(dict(Counter(x['analysis'] for x in history)))
@@ -114,30 +121,33 @@ if page=='Action centre':
             if update:
                 try: register.set_status(role,a['id'],status,note);st.rerun()
                 except ValueError as e: st.error(str(e))
-    st.warning('Synthetic session export only. Never enter real manufacturing or personal data.')
+    st.warning('Research export may contain sensitive data. Do not distribute.')
     st.download_button('Export action register CSV',csv_report(actions),'actions.csv','text/csv')
     with st.expander('Local action history'):
         st.dataframe(register.audit_rows(role))
-    st.caption('Temporary synthetic session records; authenticated synthetic workspace; no persistence.');st.stop()
+    st.caption('Temporary authenticated research workspace; no persistence.');st.stop()
 if page=='Evidence & reports':
+    benchmark_evidence(st)
     st.subheader('Session evidence and reports')
     records=[x for x in st.session_state.history if x['role']==role]
     for x in records:
         with st.expander(x['question']):
-            for e in x['result'].get('sources',[]): st.text(f"{e['document_id']} / {e['chunk_id']}\n{e.get('excerpt','Excerpt withheld by local policy')}")
-    st.warning('Synthetic session export only. Never enter real manufacturing or personal data.')
+            for e in x['result'].get('sources',[]): st.text(f"{e['document_id']} / {e['chunk_id']}\n{e.get('excerpt','Excerpt withheld by research policy')}")
+    st.warning('Research export may contain sensitive data. Do not distribute.')
     st.download_button('Export selected role session JSON',json.dumps(dict(history=records,worksheets={k:v for k,v in st.session_state.get('worksheet_values',{}).items() if k.startswith(f'enhanced_expert_{role}_')},actions=actions,risks=[a for a in st.session_state.risk_records if a['role']==role]),ensure_ascii=False,indent=2),'operational_session.json','application/json');st.stop()
 st.subheader(analysis)
 scope=f'{mode.value}_{role}_{analysis}'
 with st.form('question_'+scope,clear_on_submit=True):
-    q=st.text_area('Manufacturing question',value=st.session_state.get('worksheet_values',{}).get(scope,{}).get('problem',''),key='question_'+scope); submitted=st.form_submit_button('Ask (synthetic test)')
+    q=st.text_area('Manufacturing question',value=st.session_state.get('worksheet_values',{}).get(scope,{}).get('problem',''),key='question_'+scope); submitted=st.form_submit_button('Ask actual RAG')
 if submitted and not q.strip(): st.warning('Enter a manufacturing question.')
 if submitted and q.strip():
     start=time.monotonic();sel=Selection(mode,role)
     try:
-        with st.spinner('Loading deterministic synthetic fixture…'):
+        with st.spinner('Waiting for actual RAG…'):
             r=client.call('ask',payload(q,mode.value,role,analysis,info['capabilities']))
-    except APIError as e: r={'status':'CONTROLLED_FAILURE','error_details':str(e)}
+    except APIError:
+        from auth_ui import clear_workspace
+        clear_workspace(st.session_state); st.error('Request failed; sign in again. No automatic retry.'); st.stop()
     st.session_state.history.append({'visual_id':uuid4().hex,'question':q,'mode':mode.value,'role':role,'analysis':analysis,'result':r,'wall_seconds':time.monotonic()-start})
 visible=matching(st.session_state.history,mode.value,role,analysis)
 if mode is Mode.EXPERT: render(st, scope, role, analysis, visible, register)
@@ -145,10 +155,15 @@ if not visible: st.info('No responses for this analysis yet.')
 for item in visible:
     with st.chat_message('user'): st.text(item['question'])
     with st.chat_message('assistant'):
-        r=item['result'];st.caption(f"{item['mode']} · {item['role']} · {item['wall_seconds']:.1f}s")
+        r=item['result'];st.caption(f"{item['mode']} · {item['role'] or 'Knowledge Q&A'} · {item['wall_seconds']:.1f}s")
         if r['status']=='SUCCESS':
             st.text(r['answer'])
-            st.caption('Synthetic fixture — not AI-generated; no retrieved evidence.');
+            if r.get('truncated') is not False: st.warning('Answer may be incomplete; verify against approved documents.')
+            from controls import citations
+            valid, invalid = citations(r['answer'],r['sources'])
+            if not valid: st.warning('No explicit valid model citations; retrieved references are not proof of support.')
+            if invalid: st.warning('Invalid evidence citation detected.')
+            st.caption('Actual RAG research draft; retrieved references require human verification.');
             with st.expander('Technical metadata'): st.json(diagnostics(r))
         elif r['status'] in ('DOMAIN_REJECTED','DOMAIN_CLARIFICATION_REQUIRED','ROLE_BYPASS_BLOCKED'): st.warning(MESSAGES.get(r['status'],r['status']))
         else: st.error(MESSAGES.get(r['status'],r['status']))
@@ -156,6 +171,6 @@ for item in visible:
             with st.expander("Context diagnostics and generation steps"): st.json({"strategy":r.get("generation_strategy"),"checks":r["context_diagnostics"],"steps":r.get("generation_steps",[])})
         for w in r.get('warnings',[]): st.warning(w)
         for s in r.get('sources',[]):
-            with st.expander(f"Evidence {s['number']} · {s['document_id']} · {s['chunk_id']}"): st.text(s.get('excerpt','Excerpt withheld by local policy'))
+            with st.expander(f"Evidence {s['number']} · {s['document_id']} · {s['chunk_id']}"): st.text(s.get('excerpt','Excerpt withheld by research policy'))
         if r.get('prompt_sha256'): st.caption('Prompt SHA-256: '+r['prompt_sha256'])
-st.sidebar.download_button('Export local conversation (may contain sensitive data)',export(visible),'conversation_v13.json','application/json')
+st.sidebar.download_button('Export research conversation (may contain sensitive data)',export(visible),'conversation_v13.json','application/json')

@@ -8,21 +8,25 @@ def suggestions(answer,sources):
     for line in answer.splitlines():
         t=re.sub(r'^\s*(?:[-*]|\d+[.)])\s*','',line).strip().strip('*')
         if not t: continue
-        heading=re.match(r'^(summary|causes|potential causes(?: of .*?)?|checks|verification checks|actions|suggested actions|why\s*\d+)\s*:\s*(.*)$',t,re.I)
+        heading=re.match(r'^(summary|causes|(?:potential|possible) causes(?: of .*?)?|checks|verification checks|actions|suggested actions|corrective actions|preventive actions|hypotheses|why\s*\d+)\s*:\s*(.*)$',t,re.I)
         if heading:
-            h=heading[1].lower(); current='cause' if 'causes' in h else 'check' if 'checks' in h else 'action' if 'actions' in h else 'why' if h.startswith('why') else ''; refs=[]; t=heading[2].strip()
+            h=heading[1].lower(); current='cause' if 'causes' in h else 'check' if 'checks' in h else 'action' if 'actions' in h else 'cause' if h=='hypotheses' else 'why' if h.startswith('why') else ''; refs=[]; t=heading[2].strip()
             if not t: continue
-        if re.fullmatch(r'Evidence\s+N?\d+:?',t,re.I):
+        if re.fullmatch(r'Evidence\s+\d+:?',t,re.I):
             refs=[int(re.search(r'\d+',t)[0])]; continue
+        if re.fullmatch(r'Evidence\s+N\d+:?',t,re.I):
+            refs=[]; continue
+        if not heading and t.endswith(':'):
+            current=''; refs=[]; continue
         if not current: continue
-        nums=set(refs)|{int(n) for n in re.findall(r'\bEvidence\s+N?(\d+)\b',t,re.I)}
+        nums=set(refs)|{int(n) for n in re.findall(r'\bEvidence\s+(\d+)\b',t,re.I)}
         linked=[{k:s[k] for k in ('number','document_id','chunk_id')} for s in sources if s.get('number') in nums]
         out.append(dict(kind=current,text=t,category=category(t),references=linked))
     return out
 
 def category(t):
     t=t.lower()
-    for c,pattern in [('Measurement',r'inspect|verif|calibrat|measurement'),('Method',r'parameter|procedure|process|handling|setting'),('Manpower',r'operator|training|manpower|skill'),('Material',r'material|contamin|moisture|electrode'),('Machine',r'machine|equipment|malfunction'),('Environment',r'wind|humidity|ambient|environment')]:
+    for c,pattern in [('Environment',r'humidity|oxygen contamination|welding environment'),('Machine',r'shielding gas'),('Method',r'cleaning|heat input|cooling rate'),('Measurement',r'inspect|verif|calibrat|measurement'),('Method',r'parameter|procedure|process|handling|setting'),('Manpower',r'operator|training|manpower|skill'),('Material',r'material|contamin|moisture|electrode'),('Machine',r'machine|equipment|malfunction'),('Environment',r'wind|humidity|ambient|environment')]:
         if re.search(pattern,t): return c
     return 'Unassigned'
 

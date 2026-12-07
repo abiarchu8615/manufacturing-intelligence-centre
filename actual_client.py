@@ -1,0 +1,56 @@
+"""Local integration only. No remote transport or activation option."""
+import json,re,time,ssl,urllib.request,urllib.error
+from client import APIError
+from integration import validate_request,project,NoRedirect,CAPS
+class ActualClient:
+ def __init__(self,secret,host):
+  if host != "maude-unbreathed-invigoratedly.ngrok-free.dev": raise APIError("Unapproved host")
+  self._base="https://"+host
+  if not isinstance(secret,str) or not re.fullmatch(r'[A-Za-z0-9_-]{43}',secret): raise APIError('Invalid cloud configuration')
+  self._secret=secret; self._token=None; self._identity=None; self._deadline=0
+  self._opener=urllib.request.build_opener(urllib.request.ProxyHandler({}),NoRedirect(),urllib.request.HTTPSHandler(context=ssl.create_default_context()))
+ def _clear(self): self._token=None; self._identity=None; self._deadline=0
+ def _request(self,path,body=None):
+  if path not in ('/login','/status','/logout','/ask'): raise APIError('Endpoint prohibited')
+  h={'X-MIC-Service':self._secret,'Accept':'application/json','Content-Type':'application/json','ngrok-skip-browser-warning':'1','Cache-Control':'no-store'}
+  if self._token: h['Authorization']='Bearer '+self._token
+  req=urllib.request.Request(self._base+path,headers=h,data=None if body is None else json.dumps(body).encode(),method='GET' if path=='/status' else 'POST')
+  try:
+   with self._opener.open(req,timeout=620 if path=='/ask' else 15) as r:
+    if r.status!=200 or r.headers.get_content_type()!='application/json': raise ValueError()
+    b=r.read(65537)
+    if len(b)>65536: raise ValueError()
+    d=json.loads(b)
+    if not isinstance(d,dict): raise ValueError()
+    return d
+  except (OSError,ValueError) as e:
+   if isinstance(e,urllib.error.HTTPError): e.close()
+   raise APIError('Remote gateway request failed; no automatic retry') from None
+ def login(self,user,password):
+  if self._token: raise APIError('Already authenticated')
+  try:
+   d=self._request('/login',dict(username=user,password=password))
+   if set(d)!={'token','role','expires_in'} or not isinstance(d['token'],str) or not re.fullmatch(r'[A-Za-z0-9_-]{43}',d['token']) or d['role'] not in ('researcher','reviewer') or type(d['expires_in']) is not int or not 0<d['expires_in']<=1800: raise APIError('Invalid login response')
+   self._token=d['token']; self._identity=(user,d['role']); self._deadline=time.monotonic()+d['expires_in']; return self.status()
+  except Exception: self._clear(); raise
+ def status(self):
+  try:
+   if not self._token or time.monotonic()>=self._deadline: raise APIError('Session expired')
+   user,role=self._identity; d=self._request('/status')
+   if d!=dict(username=user,role=role,remote_inference_allowed=role=='researcher',public_deployment_allowed=False) or d.get('public_deployment_allowed') is not False or d.get('remote_inference_allowed') is not (role=='researcher'): raise APIError('Policy mismatch')
+   return d
+  except Exception: self._clear(); raise
+ def logout(self):
+  try:
+   if not self._token or self._request('/logout',{})!={'status':'logged_out'}: raise APIError('Logout not confirmed')
+  finally: self._clear()
+ def info(self): return {'capabilities':CAPS,'integrity':{'status':'NOT_INDEPENDENTLY_VERIFIED_BY_UI'}}
+ def call(self,path,request=None):
+  if path!='ask': raise APIError('Endpoint prohibited')
+  d=validate_request(request)
+  if self.status()['role']!='researcher': raise APIError('Inference forbidden')
+  try:
+   raw=self._request('/ask',d); result=project(raw,d); self.status()
+   if result['status']=='SUCCESS': result['truncated']=raw.get('truncated') if type(raw.get('truncated')) is bool else None; result['review_required']=True
+   return result
+  except Exception: self._clear(); raise

@@ -1,0 +1,11 @@
+selection_criterion,observed_evidence,assessment
+Highest predefined composite score,0.904755,Supported
+Weight sensitivity,12/12 first-place outcomes,Supported
+Overall scenario stability,18/20 first-place outcomes,Supported
+Removal of hallucination weight,C02 remains first,Supported
+Alternative hallucination threshold,C02 remains first,Supported
+Missing-data sensitivity,C09 wins two scenarios,Conditional
+Absolute answer reliability,High unsupported-answer rate,Limitation
+Operational response time,Mean 131.13 seconds,Limitation
+Research prototype selection,C02,Selected
+Production readiness,Requires separate validation,Not established

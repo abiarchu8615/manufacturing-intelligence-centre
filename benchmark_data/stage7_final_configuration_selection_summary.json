@@ -1,0 +1,33 @@
+{
+    "stage": "7H",
+    "status": "completed",
+    "selected_configuration": "C02",
+    "configurations_considered": 16,
+    "selection_method": "Predefined weighted ranking supported by sensitivity analysis",
+    "composite_score": 0.9047550691133166,
+    "alternative_scenarios": 20,
+    "first_place_count": 18,
+    "first_place_pct": 90.0,
+    "weight_sensitivity_first_place": 12,
+    "weight_sensitivity_total": 12,
+    "sensitivity_exceptions": 2,
+    "alternative_candidates": [
+        "C09",
+        "C11"
+    ],
+    "final_configuration_selection_completed": true,
+    "selected_for_research_prototype": true,
+    "production_readiness_established": false,
+    "runtime_parameter_verification_pending": true,
+    "official_ranking_modified": false,
+    "original_master_modified": false,
+    "additional_llm_evaluation_required": false,
+    "source_hashes": {
+        "official_ranking": "6523ae3c9797966fc80829e72b299291d06078e55d5bbbe9233b3f799e282127",
+        "ranking_stability": "aa46ea4c05a851902217862e4c6ea35fdb54167ac2b5f3dfd8bf48f2ecb2f8dd",
+        "sensitivity_scenarios": "893c920f3bce51dac0fed4ac93d3d24120a14abfa9b5751d2df4c944aec37f16",
+        "sensitivity_validation": "0729692e9ee322f28de1a995bd8188f7ca7f938ddc2cf7c89c2443c5a5e99eae"
+    },
+    "configuration_profile": "/content/drive/MyDrive/Abi project/manufacturing_rag_benchmark/outputs/stage_7/selection/selected_rag_configuration.json",
+    "excel_workbook": "/content/drive/MyDrive/Abi project/manufacturing_rag_benchmark/outputs/stage_7/tables/stage7_final_configuration_selection.xlsx"
+}
