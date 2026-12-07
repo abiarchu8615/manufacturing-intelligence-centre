@@ -144,7 +144,9 @@ if submitted and q.strip():
     start=time.monotonic();sel=Selection(mode,role)
     try:
         with st.spinner('Waiting for actual RAG…'):
-            r=client.call('ask',payload(q,mode.value,role,analysis,info['capabilities']))
+            progress = st.empty()
+            r=client.call('ask',payload(q,mode.value,role,analysis,info['capabilities']),progress=lambda elapsed: progress.info(f'Processing actual RAG: {elapsed:.0f} seconds'))
+            progress.empty()
     except APIError as e:
         elapsed = time.monotonic() - start
         from auth_ui import clear_workspace

@@ -11,7 +11,7 @@ class ActualClient:
   self._opener=urllib.request.build_opener(urllib.request.ProxyHandler({}),NoRedirect(),urllib.request.HTTPSHandler(context=ssl.create_default_context()))
  def _clear(self): self._token=None; self._identity=None; self._deadline=0
  def _request(self,path,body=None):
-  if path not in ('/login','/status','/logout','/ask'): raise APIError('Endpoint prohibited')
+  if path not in ('/login','/status','/logout','/ask','/submit','/job'): raise APIError('Endpoint prohibited')
   h={'X-MIC-Service':self._secret,'Accept':'application/json','Content-Type':'application/json','ngrok-skip-browser-warning':'1','Cache-Control':'no-store'}
   if self._token: h['Authorization']='Bearer '+self._token
   req=urllib.request.Request(self._base+path,headers=h,data=None if body is None else json.dumps(body).encode(),method='GET' if path=='/status' else 'POST')
@@ -60,12 +60,25 @@ class ActualClient:
    if not self._token or self._request('/logout',{})!={'status':'logged_out'}: raise APIError('Logout not confirmed')
   finally: self._clear()
  def info(self): return {'capabilities':CAPS,'integrity':{'status':'NOT_INDEPENDENTLY_VERIFIED_BY_UI'}}
- def call(self,path,request=None):
+ def call(self,path,request=None,progress=None):
   if path!='ask': raise APIError('Endpoint prohibited')
   d=validate_request(request)
   if self.status()['role']!='researcher': raise APIError('Inference forbidden')
   try:
-   raw=self._request('/ask',d); result=project(raw,d); self.status()
+   job=self._request('/submit',d); jid=job.get('job_id')
+   if set(job)!={'job_id','state'} or job['state']!='processing' or not isinstance(jid,str) or not re.fullmatch(r'[A-Za-z0-9_-]{43}',jid):raise APIError('Invalid job response')
+   start=time.monotonic()
+   while True:
+    elapsed=time.monotonic()-start
+    if elapsed>=720 or time.monotonic()>=self._deadline:raise APIError('Job wait expired; no automatic resubmission')
+    if progress:progress(elapsed)
+    time.sleep(5)
+    job=self._request('/job',{'job_id':jid})
+    if set(job)!={'state','result'}:raise APIError('Invalid job response')
+    if job['state']=='processing' and job['result'] is None:continue
+    if job['state']!='complete':raise APIError('Job failed or disclosure blocked; no automatic retry')
+    raw=job['result'];break
+   result=project(raw,d); self.status()
    if result['status']=='SUCCESS': result['truncated']=raw.get('truncated') if type(raw.get('truncated')) is bool else None; result['review_required']=True
    return result
   except Exception: self._clear(); raise

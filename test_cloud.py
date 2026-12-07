@@ -1,4 +1,5 @@
 import unittest,secrets
+from unittest.mock import patch
 from actual_client import ActualClient
 from benchmark_view import load,DATA
 from client import APIError
@@ -15,6 +16,9 @@ class Tests(unittest.TestCase):
    if path=='/login':return dict(token=token,role='researcher',expires_in=1800)
    if path=='/status':return dict(username='Researcher',role='researcher',remote_inference_allowed=True,public_deployment_allowed=False)
    if path=='/logout':return dict(status='logged_out')
-   return dict(status='SUCCESS',answer='Check material.',mode=q['mode'],role=None,sources=[dict(number=i,document_id='DOC-0001',chunk_id=f'DOC-0001_F{i}') for i in range(1,6)],truncated=True)
-  c._request=request; c.login('Researcher','unused'); self.assertTrue(c.call('ask',q)['truncated']); c.logout(); self.assertEqual(calls.count('/ask'),1); self.assertIsNone(c._token)
+   if path=='/submit':return dict(job_id=token,state='processing')
+   return dict(state='complete',result=dict(status='SUCCESS',answer='Check material.',mode=q['mode'],role=None,sources=[dict(number=i,document_id='DOC-0001',chunk_id=f'DOC-0001_F{i}') for i in range(1,6)],truncated=True))
+  c._request=request; c.login('Researcher','unused')
+  with patch('actual_client.time.sleep'):self.assertTrue(c.call('ask',q)['truncated'])
+  c.logout(); self.assertEqual(calls.count('/submit'),1); self.assertIsNone(c._token)
 if __name__=='__main__':unittest.main()
