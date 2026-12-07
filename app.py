@@ -2,6 +2,7 @@ import os,sys,json,time
 from pathlib import Path
 import streamlit as st
 from client import APIError,payload
+from actual_client import TemporaryConnectionError,InferenceError
 from controls import export,NOTICE
 HERE=Path(__file__).resolve().parent
 from roles import Mode,Selection,ROLES
@@ -18,9 +19,9 @@ from benchmark_view import overview as benchmark_overview, evidence as benchmark
 from refinement import diagnostics
 from tempfile import TemporaryDirectory
 from collections import Counter
-st.set_page_config(page_title='Manufacturing Intelligence V2.9.3 Restricted Cloud Research',layout='wide',initial_sidebar_state='expanded')
+st.set_page_config(page_title='Manufacturing Intelligence V2.9.5 Restricted Cloud Research',layout='wide',initial_sidebar_state='expanded')
 st.markdown("""<style>
-.stApp {background:#f4f7fb;color:#142c46} [data-testid="stMetric"] {background:white;border:1px solid #dce5ef;border-radius:12px;padding:14px} [data-testid="stSidebar"] {background:#eaf0f7} .mic-banner {background:#142c46;color:white;padding:24px;border-radius:14px;margin-bottom:16px} .mic-banner h1 {color:white;margin:0;font-size:30px} .mic-banner p {color:#dce5ef;margin:4px 0} </style><div class="mic-banner"><h1>Manufacturing Intelligence Centre</h1><p>V2.9.3 Restricted Cloud Research | Cognitive analytics &amp; operational knowledge</p></div>""",unsafe_allow_html=True)
+.stApp {background:#f4f7fb;color:#142c46} [data-testid="stMetric"] {background:white;border:1px solid #dce5ef;border-radius:12px;padding:14px} [data-testid="stSidebar"] {background:#eaf0f7} .mic-banner {background:#142c46;color:white;padding:24px;border-radius:14px;margin-bottom:16px} .mic-banner h1 {color:white;margin:0;font-size:30px} .mic-banner p {color:#dce5ef;margin:4px 0} </style><div class="mic-banner"><h1>Manufacturing Intelligence Centre</h1><p>V2.9.5 Restricted Cloud Research | Cognitive analytics &amp; operational knowledge</p></div>""",unsafe_allow_html=True)
 st.caption(NOTICE)
 gate(st)
 try:
@@ -147,6 +148,11 @@ if submitted and q.strip():
             progress = st.empty()
             r=client.call('ask',payload(q,mode.value,role,analysis,info['capabilities']),progress=lambda elapsed: progress.info(f'Processing actual RAG: {elapsed:.0f} seconds'))
             progress.empty()
+    except (TemporaryConnectionError,InferenceError) as e:
+        st.error(str(e))
+        st.info('No automatic resubmission. Workspace retained; secure connection must be revalidated.')
+        st.button('Revalidate secure connection')
+        st.stop()
     except APIError as e:
         elapsed = time.monotonic() - start
         from auth_ui import clear_workspace

@@ -1,5 +1,6 @@
 """Per-browser authentication gate; never enables local or remote inference."""
 from local_config import connection_factory
+from actual_client import TemporaryConnectionError
 
 KEY='_mic_authenticated_client'
 NOTICE='_mic_auth_notice'
@@ -25,6 +26,7 @@ def authenticate(state, username, password, factory):
 
 def validate(state):
     try: return state[KEY].status()
+    except TemporaryConnectionError: raise
     except Exception:
         clear_workspace(state); raise
 
@@ -53,6 +55,10 @@ def gate(st):
         try: signout(state); state[NOTICE]='Gateway logout confirmed.'
         except Exception: state[NOTICE]='Local session cleared; gateway revocation not confirmed.'
     try: identity=validate(state)
+    except TemporaryConnectionError:
+        st.warning('Secure connection temporarily unavailable. Workspace hidden until revalidated.')
+        st.button('Retry secure connection')
+        st.stop()
     except Exception:
         state[NOTICE]='Session expired, revoked or unavailable. Sign in again.'
         st.rerun()

@@ -2,6 +2,8 @@
 import json,re,time,ssl,urllib.request,urllib.error
 from client import APIError
 from integration import validate_request,project,NoRedirect,CAPS
+class TemporaryConnectionError(APIError): pass
+class InferenceError(APIError): pass
 class ActualClient:
  def __init__(self,secret,host):
   if host != "maude-unbreathed-invigoratedly.ngrok-free.dev": raise APIError("Unapproved host")
@@ -26,9 +28,9 @@ class ActualClient:
   except urllib.error.HTTPError as e:
    code = e.code
    e.close()
-   raise APIError(f'{path}: HTTP {code}; no automatic retry') from None
+   raise (TemporaryConnectionError if code in (429,502,503,504) else APIError)(f'{path}: HTTP {code}; no automatic retry') from None
   except TimeoutError:
-   raise APIError(f'{path}: connection or response timeout; no automatic retry') from None
+   raise TemporaryConnectionError(f'{path}: connection or response timeout; no automatic retry') from None
   except urllib.error.URLError as e:
    if isinstance(e.reason, TimeoutError):
     category = 'connection or response timeout'
@@ -36,9 +38,9 @@ class ActualClient:
     category = 'TLS validation failure'
    else:
     category = 'network connection failure'
-   raise APIError(f'{path}: {category}; no automatic retry') from None
+   raise (APIError if category == 'TLS validation failure' else TemporaryConnectionError)(f'{path}: {category}; no automatic retry') from None
   except OSError:
-   raise APIError(f'{path}: transport failure; no automatic retry') from None
+   raise TemporaryConnectionError(f'{path}: transport failure; no automatic retry') from None
   except ValueError:
    raise APIError(f'{path}: invalid response format; no automatic retry') from None
  def login(self,user,password):
@@ -54,6 +56,7 @@ class ActualClient:
    user,role=self._identity; d=self._request('/status')
    if d!=dict(username=user,role=role,remote_inference_allowed=role=='researcher',public_deployment_allowed=False) or d.get('public_deployment_allowed') is not False or d.get('remote_inference_allowed') is not (role=='researcher'): raise APIError('Policy mismatch')
    return d
+  except TemporaryConnectionError: raise
   except Exception: self._clear(); raise
  def logout(self):
   try:
@@ -67,18 +70,25 @@ class ActualClient:
   try:
    job=self._request('/submit',d); jid=job.get('job_id')
    if set(job)!={'job_id','state'} or job['state']!='processing' or not isinstance(jid,str) or not re.fullmatch(r'[A-Za-z0-9_-]{43}',jid):raise APIError('Invalid job response')
-   start=time.monotonic()
+   start=time.monotonic(); failures=0
    while True:
     elapsed=time.monotonic()-start
-    if elapsed>=720 or time.monotonic()>=self._deadline:raise APIError('Job wait expired; no automatic resubmission')
+    if time.monotonic()>=self._deadline:raise APIError('Session expired')
+    if elapsed>=720:raise InferenceError('Job wait expired; no automatic resubmission')
     if progress:progress(elapsed)
     time.sleep(5)
-    job=self._request('/job',{'job_id':jid})
+    try:
+     job=self._request('/job',{'job_id':jid}); failures=0
+    except TemporaryConnectionError:
+     failures+=1
+     if failures>=4: raise
+     continue
     if set(job)!={'state','result'}:raise APIError('Invalid job response')
     if job['state']=='processing' and job['result'] is None:continue
-    if job['state']!='complete':raise APIError('Job failed or disclosure blocked; no automatic retry')
+    if job['state']!='complete':raise InferenceError('Job failed or disclosure blocked; no automatic retry')
     raw=job['result'];break
    result=project(raw,d); self.status()
    if result['status']=='SUCCESS': result['truncated']=raw.get('truncated') if type(raw.get('truncated')) is bool else None; result['review_required']=True
    return result
+  except (TemporaryConnectionError,InferenceError): raise
   except Exception: self._clear(); raise
