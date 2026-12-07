@@ -145,9 +145,14 @@ if submitted and q.strip():
     try:
         with st.spinner('Waiting for actual RAG…'):
             r=client.call('ask',payload(q,mode.value,role,analysis,info['capabilities']))
-    except APIError:
+    except APIError as e:
+        elapsed = time.monotonic() - start
         from auth_ui import clear_workspace
-        clear_workspace(st.session_state); st.error('Request failed; sign in again. No automatic retry.'); st.stop()
+        clear_workspace(st.session_state)
+        st.error(f'Request failed after {elapsed:.1f} seconds.')
+        st.text(str(e))
+        st.info('Sign in again. No automatic retry.')
+        st.stop()
     st.session_state.history.append({'visual_id':uuid4().hex,'question':q,'mode':mode.value,'role':role,'analysis':analysis,'result':r,'wall_seconds':time.monotonic()-start})
 visible=matching(st.session_state.history,mode.value,role,analysis)
 if mode is Mode.EXPERT: render(st, scope, role, analysis, visible, register)

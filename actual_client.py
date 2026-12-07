@@ -23,9 +23,24 @@ class ActualClient:
     d=json.loads(b)
     if not isinstance(d,dict): raise ValueError()
     return d
-  except (OSError,ValueError) as e:
-   if isinstance(e,urllib.error.HTTPError): e.close()
-   raise APIError('Remote gateway request failed; no automatic retry') from None
+  except urllib.error.HTTPError as e:
+   code = e.code
+   e.close()
+   raise APIError(f'{path}: HTTP {code}; no automatic retry') from None
+  except TimeoutError:
+   raise APIError(f'{path}: connection or response timeout; no automatic retry') from None
+  except urllib.error.URLError as e:
+   if isinstance(e.reason, TimeoutError):
+    category = 'connection or response timeout'
+   elif isinstance(e.reason, ssl.SSLError):
+    category = 'TLS validation failure'
+   else:
+    category = 'network connection failure'
+   raise APIError(f'{path}: {category}; no automatic retry') from None
+  except OSError:
+   raise APIError(f'{path}: transport failure; no automatic retry') from None
+  except ValueError:
+   raise APIError(f'{path}: invalid response format; no automatic retry') from None
  def login(self,user,password):
   if self._token: raise APIError('Already authenticated')
   try:
