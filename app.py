@@ -19,9 +19,9 @@ from benchmark_view import overview as benchmark_overview, evidence as benchmark
 from refinement import diagnostics
 from tempfile import TemporaryDirectory
 from collections import Counter
-st.set_page_config(page_title='Manufacturing Intelligence V2.9.5 Restricted Cloud Research',layout='wide',initial_sidebar_state='expanded')
+st.set_page_config(page_title='Manufacturing Intelligence V2.9.6 Restricted Cloud Research',layout='wide',initial_sidebar_state='expanded')
 st.markdown("""<style>
-.stApp {background:#f4f7fb;color:#142c46} [data-testid="stMetric"] {background:white;border:1px solid #dce5ef;border-radius:12px;padding:14px} [data-testid="stSidebar"] {background:#eaf0f7} .mic-banner {background:#142c46;color:white;padding:24px;border-radius:14px;margin-bottom:16px} .mic-banner h1 {color:white;margin:0;font-size:30px} .mic-banner p {color:#dce5ef;margin:4px 0} </style><div class="mic-banner"><h1>Manufacturing Intelligence Centre</h1><p>V2.9.5 Restricted Cloud Research | Cognitive analytics &amp; operational knowledge</p></div>""",unsafe_allow_html=True)
+.stApp {background:#f4f7fb;color:#142c46} [data-testid="stMetric"] {background:white;border:1px solid #dce5ef;border-radius:12px;padding:14px} [data-testid="stSidebar"] {background:#eaf0f7} .mic-banner {background:#142c46;color:white;padding:24px;border-radius:14px;margin-bottom:16px} .mic-banner h1 {color:white;margin:0;font-size:30px} .mic-banner p {color:#dce5ef;margin:4px 0} </style><div class="mic-banner"><h1>Manufacturing Intelligence Centre</h1><p>V2.9.6 Restricted Cloud Research | Cognitive analytics &amp; operational knowledge</p></div>""",unsafe_allow_html=True)
 st.caption(NOTICE)
 gate(st)
 try:
@@ -60,10 +60,14 @@ if mode is Mode.EXPERT:
     actions=register.rows(role)
     history=[x for x in st.session_state.history if x['role']==role]
     for col,(name,value) in zip(st.columns(4), [('Session requests',len(history)),('Open actions',sum(not a['done'] for a in actions)),('Session risks',sum(a['role']==role for a in st.session_state.risk_records)),('Protected assets','Not verified by UI')]): col.metric(name,value)
-    page=st.segmented_control('Workspace',['Overview','Cognitive assistant','Risk assessment','Action centre','Evidence & reports'],default='Overview',label_visibility='collapsed') or 'Overview'
+    page=st.segmented_control('Workspace',['Overview','Cognitive assistant','Risk assessment','Action centre','Evidence & reports','Monitoring & Maintenance'],default='Overview',label_visibility='collapsed') or 'Overview'
     st.caption(ROLES[role].label+' | '+ROLES[role].instruction+' | Domain restrictions apply.')
     if page=='Cognitive assistant':
         analysis=st.radio('Analysis function',list(TOOLS[role]),horizontal=True,key='analysis_'+role)
+if page=='Monitoring & Maintenance':
+    from monitoring_view import render_monitoring
+    render_monitoring(st, history, info)
+    st.stop()
 if page=='Overview':
     benchmark_overview(st)
     st.subheader('Session overview')

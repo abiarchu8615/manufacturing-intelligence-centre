@@ -1,0 +1,289 @@
+{
+  "health": [
+    {
+      "sample": 1.0,
+      "cpu_percent": 64.0,
+      "available_ram_gb": 1.77,
+      "health_latency_ms": 14.04
+    },
+    {
+      "sample": 2.0,
+      "cpu_percent": 15.0,
+      "available_ram_gb": 1.6,
+      "health_latency_ms": 15.91
+    },
+    {
+      "sample": 3.0,
+      "cpu_percent": 14.0,
+      "available_ram_gb": 1.6,
+      "health_latency_ms": 7.59
+    },
+    {
+      "sample": 4.0,
+      "cpu_percent": 38.0,
+      "available_ram_gb": 1.91,
+      "health_latency_ms": 11.93
+    },
+    {
+      "sample": 5.0,
+      "cpu_percent": 19.0,
+      "available_ram_gb": 1.98,
+      "health_latency_ms": 24.48
+    },
+    {
+      "sample": 6.0,
+      "cpu_percent": 16.0,
+      "available_ram_gb": 1.94,
+      "health_latency_ms": 10.56
+    },
+    {
+      "sample": 7.0,
+      "cpu_percent": 15.0,
+      "available_ram_gb": 2.07,
+      "health_latency_ms": 9.57
+    },
+    {
+      "sample": 8.0,
+      "cpu_percent": 9.0,
+      "available_ram_gb": 1.76,
+      "health_latency_ms": 7.71
+    },
+    {
+      "sample": 9.0,
+      "cpu_percent": 11.0,
+      "available_ram_gb": 1.79,
+      "health_latency_ms": 13.87
+    },
+    {
+      "sample": 10.0,
+      "cpu_percent": 11.0,
+      "available_ram_gb": 1.83,
+      "health_latency_ms": 11.68
+    },
+    {
+      "sample": 11.0,
+      "cpu_percent": 20.0,
+      "available_ram_gb": 1.68,
+      "health_latency_ms": 13.04
+    },
+    {
+      "sample": 12.0,
+      "cpu_percent": 24.0,
+      "available_ram_gb": 2.0,
+      "health_latency_ms": 10.51
+    },
+    {
+      "sample": 13.0,
+      "cpu_percent": 16.0,
+      "available_ram_gb": 1.92,
+      "health_latency_ms": 6.56
+    },
+    {
+      "sample": 14.0,
+      "cpu_percent": 22.0,
+      "available_ram_gb": 1.82,
+      "health_latency_ms": 9.66
+    },
+    {
+      "sample": 15.0,
+      "cpu_percent": 6.0,
+      "available_ram_gb": 1.92,
+      "health_latency_ms": 13.01
+    },
+    {
+      "sample": 16.0,
+      "cpu_percent": 7.0,
+      "available_ram_gb": 1.96,
+      "health_latency_ms": 16.61
+    },
+    {
+      "sample": 17.0,
+      "cpu_percent": 35.0,
+      "available_ram_gb": 2.08,
+      "health_latency_ms": 12.87
+    },
+    {
+      "sample": 18.0,
+      "cpu_percent": 45.0,
+      "available_ram_gb": 1.7,
+      "health_latency_ms": 11.03
+    },
+    {
+      "sample": 19.0,
+      "cpu_percent": 26.0,
+      "available_ram_gb": 1.69,
+      "health_latency_ms": 10.38
+    },
+    {
+      "sample": 20.0,
+      "cpu_percent": 29.0,
+      "available_ram_gb": 1.74,
+      "health_latency_ms": 9.66
+    },
+    {
+      "sample": 21.0,
+      "cpu_percent": 38.0,
+      "available_ram_gb": 1.64,
+      "health_latency_ms": 12.59
+    },
+    {
+      "sample": 22.0,
+      "cpu_percent": 23.0,
+      "available_ram_gb": 1.61,
+      "health_latency_ms": 7.37
+    },
+    {
+      "sample": 23.0,
+      "cpu_percent": 25.0,
+      "available_ram_gb": 1.8,
+      "health_latency_ms": 8.52
+    },
+    {
+      "sample": 24.0,
+      "cpu_percent": 11.0,
+      "available_ram_gb": 1.8,
+      "health_latency_ms": 9.09
+    },
+    {
+      "sample": 25.0,
+      "cpu_percent": 0.0,
+      "available_ram_gb": 1.63,
+      "health_latency_ms": 14.62
+    },
+    {
+      "sample": 26.0,
+      "cpu_percent": 23.0,
+      "available_ram_gb": 1.62,
+      "health_latency_ms": 7.98
+    },
+    {
+      "sample": 27.0,
+      "cpu_percent": 23.0,
+      "available_ram_gb": 1.41,
+      "health_latency_ms": 18.5
+    },
+    {
+      "sample": 28.0,
+      "cpu_percent": 31.0,
+      "available_ram_gb": 1.49,
+      "health_latency_ms": 10.59
+    },
+    {
+      "sample": 29.0,
+      "cpu_percent": 33.0,
+      "available_ram_gb": 1.44,
+      "health_latency_ms": 7.16
+    },
+    {
+      "sample": 30.0,
+      "cpu_percent": 69.0,
+      "available_ram_gb": 1.79,
+      "health_latency_ms": 6.75
+    }
+  ],
+  "quality": [
+    {
+      "release": "V2.9.3",
+      "analysis": "Knowledge Q&A",
+      "explicit_valid_citations": "NO",
+      "incomplete_warning": "True",
+      "response_seconds": 176.0
+    },
+    {
+      "release": "V2.9.3",
+      "analysis": "Root cause analysis",
+      "explicit_valid_citations": "NOT_INDEPENDENTLY_VERIFIED",
+      "incomplete_warning": "True",
+      "response_seconds": 188.3
+    },
+    {
+      "release": "V2.9.5",
+      "analysis": "5 Whys analysis",
+      "explicit_valid_citations": "NO",
+      "incomplete_warning": "True",
+      "response_seconds": 151.5
+    },
+    {
+      "release": "V2.9.5",
+      "analysis": "Corrective actions",
+      "explicit_valid_citations": "NO",
+      "incomplete_warning": "True",
+      "response_seconds": 276.8
+    }
+  ],
+  "security": [
+    {
+      "endpoint": "/status",
+      "method": "GET",
+      "expected_status": "401",
+      "actual_status": "401",
+      "result": "PASS"
+    },
+    {
+      "endpoint": "/submit",
+      "method": "POST",
+      "expected_status": "401",
+      "actual_status": "401",
+      "result": "PASS"
+    },
+    {
+      "endpoint": "/job",
+      "method": "POST",
+      "expected_status": "401",
+      "actual_status": "401",
+      "result": "PASS"
+    },
+    {
+      "endpoint": "/docs",
+      "method": "GET",
+      "expected_status": "403",
+      "actual_status": "403",
+      "result": "PASS"
+    },
+    {
+      "endpoint": "/openapi.json",
+      "method": "GET",
+      "expected_status": "403",
+      "actual_status": "403",
+      "result": "PASS"
+    },
+    {
+      "endpoint": "/private",
+      "method": "GET",
+      "expected_status": "403",
+      "actual_status": "403",
+      "result": "PASS"
+    }
+  ],
+  "baseline": {
+    "total_samples": 30,
+    "ready_samples": 30,
+    "monitoring_errors": 0,
+    "observed_readiness_percent": 100,
+    "health_latency_average_ms": 11.46,
+    "ram_average_available_gb": 1.77,
+    "monitoring_start": "2026-12-07T14:39:39.0257390+08:00",
+    "monitoring_end": "2026-12-07T14:45:28.6487973+08:00",
+    "low_ram_samples": 27,
+    "source_sha256": "9987E8A2982A51F39D56469D947F1A00A60924133EF27AE5EA7BA646B4C30ACA"
+  },
+  "integrity": {
+    "timestamp": "2026-12-07T14:47:56.0946038+08:00",
+    "configuration": "C02",
+    "model": "phi3:mini",
+    "model_digest_match": true,
+    "protected_assets_at_startup": 968,
+    "bootstrap_status": "SERVICE_BOOTSTRAP_PASS",
+    "fresh_checksum_audit": false,
+    "git_commit_match": true
+  },
+  "quality_summary": {
+    "total_observations": 4,
+    "successful_inference": 4,
+    "average_response_seconds": 198.15,
+    "incomplete_warning_count": 4,
+    "no_valid_citation_count": 3,
+    "semantic_accuracy": "NOT_INDEPENDENTLY_VALIDATED",
+    "enhanced_benchmark_validated": false
+  }
+}
